@@ -2,7 +2,7 @@ import {i as installerModule} from './vendor/esp-web-tools-10.4.0/install-dialog
 import {clockInstallDialogClass} from './clock-install-dialog.js';
 import {completeInstallSession, syncInstalledClock} from './install-clock.js';
 import {clockResultText} from './clock-verification.js';
-import {boardProfiles, validateManifest} from './board-profiles.js';
+import {boardProfiles, validateManifest} from './board-profiles.js?v=20261203';
 import {resourceSetup} from './sd-resources.js';
 import {readP4UpdateSlot} from './p4-install.js';
 
@@ -58,7 +58,7 @@ async function checkSelection() {
     : selected.id === 'm5dial'
       ? 'Dial has a rotary ring and a 240 × 240 LCD. For the yellow-and-blue-button StopWatch, select StopWatch C152.'
       : selected.id === 'waveshare_206'
-        ? 'Preview for the rectangular AMOLED 2.06. Physical validation is pending.'
+        ? 'Native rectangular layout with the full shared firmware. Version 0.14.13 adds the latest full-screen clocks, themed sweeps and portrait/landscape UI fixes.'
         : selected.id === 'waveshare_p4_knob'
           ? '0.14.12 Beta 2 for ESP32-P4 revision 3.x. Includes the animated launcher, MP3, voice recording, USB Disk and Biscuit/JCMK node modes. Portal and Room Motion are pending. Use native USB for Update.'
           : '';
