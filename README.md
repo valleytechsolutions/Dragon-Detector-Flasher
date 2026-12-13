@@ -1,6 +1,6 @@
 # Dragon Detector release flasher
 
-The Dragon Detector USB installer, hosted on GitHub Pages. The existing [Cloudflare address](https://valleytech-dragon-detector.pages.dev/) opens this same installer so older links follow the current release automatically.
+The Dragon Detector USB installer, hosted on GitHub Pages. The [Cloudflare companion](https://valleytech-dragon-detector.pages.dev/) provides additional hardware installers, board-specific builds and device tools.
 
 [Open the flasher](https://valleytechsolutions.github.io/Dragon-Detector-Flasher/) · [Firmware releases](https://github.com/valleytechsolutions/Dragon-Detector/releases)
 
@@ -10,9 +10,9 @@ Choose the exact board printed on your device, select Update or Fresh installati
 
 The Pages workflow checks the latest official Dragon Detector release every 30 minutes, and can also be run from Actions. GitHub may delay scheduled runs. It validates each release ZIP against the release checksum list, then checks the board, version, flash layout and individual binary checksums. The browser verifies the selected installation files again before enabling installation. Failed builds leave the previously published site available.
 
-Firmware comes from the published release files. The [Waveshare P4 Knob](https://valleytechsolutions.github.io/Dragon-Detector-Flasher/?board=waveshare_p4_knob) uses its own 0.14.12 Beta 2 GitHub prerelease. Portal and Room Motion are pending. Models without packages here remain available through the [separate beta installers](https://valleytech-dragon-detector.pages.dev/companion#install).
+Firmware comes from the published release files. The [Waveshare P4 Knob](https://valleytechsolutions.github.io/Dragon-Detector-Flasher/?board=waveshare_p4_knob) uses its own 0.14.12 Beta 2 GitHub prerelease. Portal and Room Motion are pending. Models without packages here remain available through the [separate beta installers](https://valleytech-dragon-detector.pages.dev/#install).
 
-[Badge Studio](https://valleytech-dragon-detector.pages.dev/companion#studio), [Theme Creator](https://valleytech-dragon-detector.pages.dev/companion#theme-studio) and [hardware details and purchase links](https://valleytech-dragon-detector.pages.dev/companion#buy-hardware) remain on Cloudflare. Artwork uploads are a separate step after firmware installation and clock setup; close the installer's USB connection before connecting an editor.
+[Badge Studio](https://valleytech-dragon-detector.pages.dev/#studio), [Theme Creator](https://valleytech-dragon-detector.pages.dev/#theme-studio) and [hardware details and purchase links](https://valleytech-dragon-detector.pages.dev/#buy-hardware) remain on Cloudflare. Artwork uploads are a separate step after firmware installation and clock setup; close the installer's USB connection before connecting an editor.
 
 The flasher uses ESP Web Tools 10.4.0 and the existing Dragon Detector USB clock protocol. The installer and protocol modules retain their upstream notices. Release packages include their own license files.
 
