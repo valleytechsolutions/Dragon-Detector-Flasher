@@ -4,7 +4,7 @@ import {NodeBusyMessage} from './serial.js?v=0.14.9';
 // A running node answers every one of these, so a node refusal seen here
 // belongs to an earlier command and is retried too.
 export async function deviceQuery(link,command,match){
-  if(!/^(badge info|display status|tone settings|tone get \d+|clock status|clock hardware|orientation status|radar status|theme info|theme read \d+ \d+)$/.test(command))throw new Error('Only read-only device queries may be retried.');
+  if(!/^(badge info|install layout|display status|tone settings|tone get \d+|clock status|clock hardware|orientation status|radar status|theme info|theme read \d+ \d+)$/.test(command))throw new Error('Only read-only device queries may be retried.');
   for(let attempt=0;attempt<3;attempt++){
     await link.write(command);
     try{return await link.wait(match,2000);}

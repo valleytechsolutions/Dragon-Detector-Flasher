@@ -1,6 +1,6 @@
 (() => {
   const current = new URL(location.href);
-  const separate = ['guition_185_beta', 't5-e1'].includes(current.searchParams.get('board'));
+  const separate = ['chain_captain', 'waveshare_c5_169', 'waveshare_206', 'guition_185_beta', 't5-e1', 't5_e1'].includes(current.searchParams.get('board'));
   const companions = new Map([
     ['#studio', '#studio'], ['#badge-studio', '#studio'],
     ['#theme-studio', '#theme-studio'], ['#theme-creator', '#theme-studio'],

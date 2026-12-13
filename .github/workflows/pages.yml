@@ -26,6 +26,10 @@ jobs:
         run: node tests/hardware-check.mjs
       - name: Check Mosaico beta installation
         run: node tests/mosaico-install.mjs
+      - name: Check P4 update preflight and recovery
+        run: node tests/p4-update.mjs
+      - name: Check post-install clock handoff
+        run: node tests/install-lifecycle.mjs
       - name: Check existing Cloudflare links
         run: node tests/cloudflare-routing.mjs
       - name: Prepare latest official release

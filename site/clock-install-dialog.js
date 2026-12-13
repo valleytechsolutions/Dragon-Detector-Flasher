@@ -22,6 +22,13 @@ export function clockInstallDialogClass(Base){
     _closeDialog(){this._reportInstall();return super._closeDialog();}
     async _initialize(justInstalled=false){
       try{await super._initialize(justInstalled);}finally{if(justInstalled)this._reportInstall();}
+      if(justInstalled&&this.installSucceeded&&this._state==='ERROR'){
+        // A failed post-write reload can leave the old, locally adapted
+        // manifest in place. It is not a newly downloaded manifest to verify.
+        this._error='Firmware was written successfully. Post-install setup needs attention: '+this._error;
+        if(this.autoClock||this.autoTheme){await this.updateComplete;this._closeDialog();}
+        return;
+      }
       if(this._manifest){
         if(!this.expectedManifest||JSON.stringify(this._manifest)!==JSON.stringify(this.expectedManifest)){
           this._state='ERROR';

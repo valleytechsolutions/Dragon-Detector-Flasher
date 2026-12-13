@@ -7,7 +7,7 @@
   <title>Dragon Detector · Release flasher</title>
   <link rel="icon" href="assets/logo.png">
   <link rel="stylesheet" href="style.css">
-  <script type="module" src="app.js?v=20261212-mosaico1"></script>
+  <script type="module" src="app.js?v=20261213-p4"></script>
 </head>
 <body>
   <header><a class="brand" href="./"><img src="assets/logo.png" alt="">Dragon Detector</a><a href="https://github.com/valleytechsolutions/Dragon-Detector/releases">GitHub Releases ↗</a></header>
@@ -17,7 +17,7 @@
       <h1>Your board.<br><span>The official release.</span></h1>
       <p class="lede">Install Dragon Detector and set its clock over USB. Choose the exact model printed on your device.</p>
       <p id="release">Checking release…</p>
-      <nav class="links" aria-label="Editors and hardware"><a href="https://valleytech-dragon-detector.pages.dev/companion#studio">Badge Studio</a><a href="https://valleytech-dragon-detector.pages.dev/companion#theme-studio">Theme Creator</a><a href="#sd-files">SD card files</a><a href="https://valleytech-dragon-detector.pages.dev/companion#buy-hardware">Hardware &amp; purchase links</a></nav>
+      <nav class="links" aria-label="Editors and hardware"><a href="https://valleytech-dragon-detector.pages.dev/#studio">Badge Studio</a><a href="https://valleytech-dragon-detector.pages.dev/#theme-studio">Theme Creator</a><a href="#sd-files">SD card files</a><a href="https://valleytech-dragon-detector.pages.dev/#buy-hardware">Hardware &amp; purchase links</a></nav>
     </section>
     <section class="installer" aria-labelledby="install-heading">
       <h2 id="install-heading">Install firmware</h2>
@@ -40,13 +40,13 @@
     </section>
     <section class="support" id="sd-files" aria-labelledby="sd-heading">
       <div><h2 id="sd-heading">SD card files</h2><p>Download the pack listed for your model. Extract it to the root of a FAT32 microSD card, keeping the included folder structure. Board-specific requirements also appear when you select your hardware above.</p><ul id="sd-downloads"><li>Loading release resource packs…</li></ul></div>
-      <div><h2>P4 Knob SD starter</h2><p>The P4 hardware beta has its own starter pack.</p><p><a href="https://valleytech-dragon-detector.pages.dev/resources/p4-knob-sd-starter-0.14.8.zip" download>Download P4 Knob SD starter ZIP</a> · <a href="https://valleytech-dragon-detector.pages.dev/guides/WAVESHARE-P4-KNOB.html">P4 setup guide</a></p></div>
+      <div><h2>P4 Knob SD starter</h2><p>The P4 hardware beta has its own starter pack.</p><p><a href="https://valleytech-dragon-detector.pages.dev/resources/p4-knob-sd-starter-0.14.8.zip" download>Download P4 Knob SD starter ZIP</a> · <a href="https://github.com/valleytechsolutions/Dragon-Detector/blob/main/docs/WAVESHARE-P4-KNOB-175.md">P4 setup guide</a></p></div>
     </section>
     <section class="support">
       <div id="clock"><h2>Set the clock</h2><p>Choose your model above and connect the running device. Its identity and clock are checked over USB.</p><button id="sync" class="secondary" disabled>Connect and sync clock</button></div>
       <div id="connection-help"><h2>Connection help</h2><p>Use a USB data cable and close other serial monitors. For a blank StopWatch after flashing, unplug USB, double-press its small power button to turn it off, then press once to start it and reconnect USB.</p><p><a href="https://www.silabs.com/developer-tools/usb-to-uart-bridge-vcp-drivers">CP210x driver ↗</a> · <a href="https://www.wch-ic.com/downloads/CH343SER_EXE.html">WCH USB driver ↗</a></p></div>
     </section>
-    <details><summary>Release source and supported hardware</summary><p>Stable boards use the latest published Dragon Detector GitHub release. The P4 Knob has its own GitHub prerelease. The site checks both sources every 30 minutes and verifies the packages and installer files before publication.</p><p>The existing Cloudflare address opens this same installer. Badge Studio and Theme Creator upload artwork separately after installation; finish clock setup and close the USB connection before opening an editor.</p><p><a href="?board=waveshare_p4_knob">P4 Knob Beta 2</a> · <a href="https://valleytech-dragon-detector.pages.dev/companion#install">Other separate beta installers ↗</a> · <a href="https://valleytech-dragon-detector.pages.dev/guides/FLASHING.html">Flashing guide ↗</a></p></details>
+    <details><summary>Release source and supported hardware</summary><p>Stable boards use the latest published Dragon Detector GitHub release. The P4 Knob has its own GitHub prerelease. The site checks both sources every 30 minutes and verifies the packages and installer files before publication.</p><p>Additional hardware and board-specific builds open their matching companion installer or guide, as labeled in the hardware menu. The AMOLED 2.06 uses the companion's newer 0.14.13 display build until a newer official version is published.</p><p>After installation, finish clock setup and close this installer's USB connection. Then connect the running device in the <a href="https://valleytech-dragon-detector.pages.dev/#studio">device companion</a> for badges, themes and file tools.</p><p><a href="?board=waveshare_p4_knob">P4 Knob Beta 2</a> · <a href="https://valleytech-dragon-detector.pages.dev/#install">Companion hardware installers ↗</a> · <a href="https://valleytech-dragon-detector.pages.dev/guides/FLASHING.html">Flashing guide ↗</a></p></details>
   </main>
   <footer><a href="https://github.com/valleytechsolutions/Dragon-Detector-Flasher">Flasher source</a><span id="updated"></span></footer>
   <noscript>Enable JavaScript to select your board and use the USB installer.</noscript>

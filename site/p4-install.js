@@ -1,5 +1,5 @@
 import {BadgeSerial} from './serial.js';
-import {deviceQuery} from './device-query.js';
+import {deviceQuery} from './device-query.js?v=20261213-p4';
 import {parseBadgeInfo} from './firmware-compat.js';
 import {connectedProfile} from './board-profiles.js';
 
@@ -21,7 +21,18 @@ export async function readP4UpdateSlot(port) {
     const identity = parseBadgeInfo(await deviceQuery(link, 'badge info', line => line.startsWith('BADGE_INFO ')));
     if (connectedProfile(identity) !== 'waveshare_p4_knob') throw new Error('Connect the running Waveshare P4 Knob to update it.');
     return p4UpdateSlot(await deviceQuery(link, 'install layout', line => line.startsWith('P4_LAYOUT ')));
+  } catch (error) {
+    if (error.message?.includes('timed out')) {
+      throw new Error('P4 Update needs Dragon Detector running on native USB. Exit USB Disk and reconnect. If only CH343 appears, reverse the USB-C plug at the knob. For factory firmware or recovery, choose Fresh installation.');
+    }
+    throw error;
   } finally {
     await link.close();
   }
+}
+
+export async function p4ManifestKey(port, mode) {
+  if (mode === 'factory') return 'factory';
+  if (mode !== 'update') throw new Error('Choose Update or Fresh installation for the P4 Knob.');
+  return await readP4UpdateSlot(port) === 1 ? 'update-app1' : 'update';
 }

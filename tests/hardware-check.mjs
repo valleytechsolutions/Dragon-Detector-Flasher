@@ -23,9 +23,11 @@ const start = source.indexOf('(async(e,t,i,r,s)=>');
 const end = source.indexOf('})((e=>{this._installState', start);
 assert(start > 0 && end > start, 'Pinned installer integration changed');
 let calls, capacity;
+let currentChip = {CHIP_NAME: 'ESP32-S3'};
+let expectedP4Parts = null;
 class qr { async disconnect() { calls.push('disconnect'); } }
 class Es {
-  chip = {CHIP_NAME: 'ESP32-S3'};
+  chip = currentChip;
   DETECTED_FLASH_SIZES = {23: '8MB', 24: '16MB', 25: '32MB'};
   async main() {}
   async flashId() {}
@@ -35,7 +37,10 @@ class Es {
     calls.push('write');
     assert.equal(options.flashSize, 'keep');
     assert.equal(options.flashMode, 'keep');
-    assert.deepEqual([...options.fileArray[0].data], [1, 2, 3]);
+    if (expectedP4Parts) {
+      assert.deepEqual(options.fileArray.map(part => part.address), expectedP4Parts.map(part => part.offset));
+      for (const part of options.fileArray) assert.deepEqual([...part.data], [1, 2, 3]);
+    } else assert.deepEqual([...options.fileArray[0].data], [1, 2, 3]);
   }
 }
 const wa = async () => calls.push('reset');
@@ -43,7 +48,9 @@ const window = {};
 const location = {toString: () => 'https://example.test/Dragon-Detector-Flasher/'};
 const fetch = async url => {
   calls.push(url);
-  assert.equal(url, 'https://example.test/Dragon-Detector-Flasher/firmware/v0.14.9/stopwatch/firmware.bin');
+  if (expectedP4Parts) {
+    assert(expectedP4Parts.some(part => url === 'https://example.test/Dragon-Detector-Flasher/firmware/p4/' + part.path));
+  } else assert.equal(url, 'https://example.test/Dragon-Detector-Flasher/firmware/v0.14.9/stopwatch/firmware.bin');
   return {ok: true, blob: async () => new Uint8Array([1, 2, 3]).buffer};
 };
 class FileReader {
@@ -100,4 +107,32 @@ const incomplete=new Dialog();
 incomplete.downloaded={name:'C152'};
 await incomplete._initialize();
 assert.equal(incomplete._state,'ERROR');
+
+// Exercise all five Fresh segments and each single-slot Update through the
+// production dialog adapter and the actual vendored installer callback.
+for (const [mode, slot] of [['factory', 0], ['update', 0], ['update', 1]]) {
+  const parts = mode === 'factory'
+    ? [['bootloader.bin',0x2000],['partitions.bin',0x8000],['boot_app0.bin',0xe000],['firmware.bin',0x10000],['littlefs.bin',0xc10000]]
+    : [['firmware.bin',slot ? 0x610000 : 0x10000]];
+  const manifest = {...p4Update, name:`Dragon Detector — Waveshare ESP32-P4-Knob-Touch-AMOLED-1.75 (${mode})`,
+    new_install_prompt_erase:mode === 'factory', builds:[{chipFamily:'ESP32-P4',parts:parts.map(([path,offset])=>({path,offset}))}]};
+  validateManifest(manifest,p4,mode,slot);
+  for (const [chipName, revision, flashCode, allowed] of [['ESP32-S3',302,25,false],['ESP32-P4',102,25,false],['ESP32-P4',302,24,false],['ESP32-P4',302,25,true]]) {
+    calls=[]; capacity=flashCode;
+    currentChip={CHIP_NAME:chipName,getChipRevision:async()=>revision};
+    expectedP4Parts=manifest.builds[0].parts;
+    const session=new Dialog();
+    session.expectedManifest=manifest; session.downloaded=manifest;
+    session.expectedP4Revision=3; session.expectedFlashMB=32; session.boardName='P4 Knob'; session.installMode=mode;
+    await session._initialize(); session._startInstall();
+    assert.equal(session.erased,mode==='factory');
+    const states=[];
+    await install(state=>states.push(state),port,'firmware/p4/'+mode+'.json',session._manifest,session.erased);
+    assert.equal(calls.includes('write'),allowed);
+    assert.equal(calls.includes('erase'),allowed && mode==='factory');
+    assert.equal(states.at(-1).state,allowed?'finished':'error');
+    assert(calls.includes('disconnect'));
+    if (!allowed) assert.equal(calls.some(value=>value.startsWith('https:')),false);
+  }
+}
 console.log('PASS: wrong/unknown flash capacities stop before download, erase and write; matching capacities preserve payloads; changed manifests are blocked.');

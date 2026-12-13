@@ -1,10 +1,11 @@
 import {i as installerModule} from './vendor/esp-web-tools-10.4.0/install-dialog-im156JnI.js';
-import {clockInstallDialogClass} from './clock-install-dialog.js';
+import {clockInstallDialogClass} from './clock-install-dialog.js?v=20261213-p4';
 import {completeInstallSession, syncInstalledClock} from './install-clock.js';
 import {clockResultText} from './clock-verification.js';
 import {boardProfiles, validateManifest} from './board-profiles.js?v=20261203';
 import {resourceSetup} from './sd-resources.js';
-import {readP4UpdateSlot} from './p4-install.js';
+import {p4ManifestKey} from './p4-install.js?v=20261213-p4';
+import {companionInstallerRoute, installerOptions} from './companion-routes.js?v=20261213-p4';
 
 const $ = id => document.getElementById(id);
 customElements.define('release-install-dialog', clockInstallDialogClass(installerModule.EwtInstallDialog));
@@ -41,6 +42,11 @@ async function checkSelection() {
     location.assign(new URL('mosaico.html', location.href).href);
     return;
   }
+  const companion = companionInstallerRoute($('board').value, catalog);
+  if (companion) {
+    location.assign(companion);
+    return;
+  }
   const attempt = ++generation;
   pending?.abort();
   pending = new AbortController();
@@ -69,7 +75,11 @@ async function checkSelection() {
   $('confirm-text').textContent = 'My device is ' + selected.name + '.';
   $('download').href = selected.archive_url;
   $('checksums').href = selected.path + '/SHA256SUMS.txt';
-  $('mode-help').textContent = $('mode').value === 'factory'
+  $('mode-help').textContent = selected.id === 'waveshare_p4_knob'
+    ? $('mode').value === 'factory'
+      ? 'Use Fresh installation for the factory demo, another firmware or recovery. Hold BOOT while powering on to enter download mode, then release it. Select the P4 flashing port; CH343 is the UART orientation. Internal settings, artwork and files are erased; microSD files are preserved. Restart with BOOT released after flashing.'
+      : 'P4 Update requires Dragon Detector already running on native USB. Exit USB Disk first. If only a CH343 serial bridge appears, reverse the USB-C plug at the knob. The current app slot is verified before writing; settings and saved files are preserved. Use Fresh installation for the factory demo or another firmware.'
+    : $('mode').value === 'factory'
     ? 'Fresh installation erases settings, artwork and saved files. Choose this to replace other firmware or a wrong board image.'
     : 'Update preserves saved settings and files. Choose Fresh installation when changing firmware or correcting a wrong board image.';
   status('Checking ' + selected.name + ' · ' + selected.version + '…');
@@ -124,7 +134,7 @@ $('install').addEventListener('click', async () => {
     port = await navigator.serial.requestPort();
     const p4 = selected.id === 'waveshare_p4_knob';
     let key = mode;
-    if (p4 && mode === 'update' && await readP4UpdateSlot(port) === 1) key = 'update-app1';
+    if (p4) key = await p4ManifestKey(port, mode);
     if (p4) validateManifest(selected.manifests[key], selected.id, mode, key === 'update-app1' ? 1 : 0);
     await port.open({baudRate: 115200, bufferSize: 8192});
     const dialog = document.createElement('release-install-dialog');
@@ -187,7 +197,7 @@ try {
   link.href = catalog.release_url;
   link.textContent = 'Latest release ' + catalog.tag + ' ↗';
   $('release').replaceChildren(link);
-  for (const board of catalog.boards) {
+  for (const board of installerOptions(catalog)) {
     const option = new Option(board.name, board.id);
     $('board').add(option);
   }
@@ -215,7 +225,7 @@ try {
   if (!packs.size) $('sd-downloads').textContent = 'This release has no separate SD resource packs.';
   $('updated').textContent = 'Release checked ' + new Date(catalog.checked_at).toLocaleString();
   const requested = new URLSearchParams(location.search).get('board');
-  if (requested === 'esp_mosaico' || catalog.boards.some(b => b.id === requested)) {
+  if (requested === 'esp_mosaico' || installerOptions(catalog).some(b => b.id === requested)) {
     $('board').value = requested;
     await checkSelection();
   }
