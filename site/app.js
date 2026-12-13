@@ -37,6 +37,10 @@ async function sha256(data) {
 }
 
 async function checkSelection() {
+  if ($('board').value === 'esp_mosaico') {
+    location.assign(new URL('mosaico.html', location.href).href);
+    return;
+  }
   const attempt = ++generation;
   pending?.abort();
   pending = new AbortController();
@@ -187,6 +191,7 @@ try {
     const option = new Option(board.name, board.id);
     $('board').add(option);
   }
+  $('board').add(new Option('ESP-Mosaico CoreBoard v1.2 · experimental beta', 'esp_mosaico'));
   const packs = new Map();
   for (const board of catalog.boards) {
     const resource = board.manifests.update.sdResources;
@@ -210,7 +215,7 @@ try {
   if (!packs.size) $('sd-downloads').textContent = 'This release has no separate SD resource packs.';
   $('updated').textContent = 'Release checked ' + new Date(catalog.checked_at).toLocaleString();
   const requested = new URLSearchParams(location.search).get('board');
-  if (catalog.boards.some(b => b.id === requested)) {
+  if (requested === 'esp_mosaico' || catalog.boards.some(b => b.id === requested)) {
     $('board').value = requested;
     await checkSelection();
   }
