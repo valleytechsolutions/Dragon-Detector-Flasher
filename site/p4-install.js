@@ -1,5 +1,5 @@
 import {BadgeSerial} from './serial.js';
-import {deviceQuery} from './device-query.js?v=20261213-p4';
+import {deviceQuery} from './device-query.js?v=0.14.15';
 import {parseBadgeInfo} from './firmware-compat.js';
 import {connectedProfile} from './board-profiles.js';
 

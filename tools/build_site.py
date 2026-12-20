@@ -19,8 +19,8 @@ ROOT = Path(__file__).resolve().parents[1]
 RELEASES = "https://github.com/valleytechsolutions/Dragon-Detector/releases"
 MIB = 1024 * 1024
 P4 = "waveshare_p4_knob"
-P4_TAG = "v0.14.12-p4-beta.2"
-P4_VERSION = "0.14.12"
+P4_TAG = "v0.14.15-p4-beta.2"
+P4_VERSION = "0.14.15"
 P4_LAYOUTS = {
     "update": [("firmware.bin", 0x10000)],
     "update-app1": [("firmware.bin", 0x610000)],

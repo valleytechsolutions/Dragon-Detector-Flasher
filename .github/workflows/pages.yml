@@ -32,6 +32,8 @@ jobs:
         run: node tests/install-lifecycle.mjs
       - name: Check existing Cloudflare links
         run: node tests/cloudflare-routing.mjs
+      - name: Check saved capture links
+        run: node tests/capture-links.mjs
       - name: Prepare latest official release
         id: build
         run: python tools/build_site.py --published https://valleytechsolutions.github.io/Dragon-Detector-Flasher/
