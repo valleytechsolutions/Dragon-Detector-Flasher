@@ -4,6 +4,7 @@ import argparse
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 import hashlib
+import http.client
 import io
 import json
 import os
@@ -11,7 +12,9 @@ from pathlib import Path
 import re
 import shutil
 import subprocess
+import time
 import urllib.error
+import urllib.parse
 import urllib.request
 import zipfile
 
@@ -34,12 +37,30 @@ P4_LAYOUTS = {
 
 
 def download(url, limit=64 * MIB):
-    request = urllib.request.Request(url, headers={"User-Agent": "Dragon-Detector-release-flasher"})
-    with urllib.request.urlopen(request, timeout=60) as response:
-        data = response.read(limit + 1)
-    if len(data) > limit:
-        raise ValueError(f"File exceeds limit: {url}")
-    return data
+    bypass_cache = False
+    for attempt in range(4):
+        request_url = url
+        if bypass_cache:
+            parts = urllib.parse.urlsplit(url)
+            query = parts.query + ("&" if parts.query else "") + "release_retry=" + str(time.time_ns())
+            request_url = urllib.parse.urlunsplit(parts._replace(query=query))
+        request = urllib.request.Request(request_url, headers={"User-Agent": "Dragon-Detector-release-flasher"})
+        try:
+            with urllib.request.urlopen(request, timeout=60) as response:
+                data = response.read(limit + 1)
+            if len(data) > limit:
+                raise ValueError(f"File exceeds limit: {url}")
+            return data
+        except urllib.error.HTTPError as error:
+            error.close()
+            if error.code not in (429, 500, 502, 503, 504) or attempt == 3:
+                raise
+            if error.code == 503 and urllib.parse.urlsplit(url).hostname == "raw.githubusercontent.com":
+                bypass_cache = True
+        except (urllib.error.URLError, TimeoutError, ConnectionError, http.client.HTTPException):
+            if attempt == 3:
+                raise
+        time.sleep(2 ** attempt)
 
 
 def sums(data):
@@ -193,6 +214,7 @@ def build(output, published=None):
     p4.update(path=p4_path, archive_url=p4_base + p4_asset, archive_sha256=p4_digest, release_tag=P4_TAG)
     boards.append(p4)
     resources = {}
+    resource_indexes = {}
     for board in boards:
         resource = board["manifests"]["update"].get("sdResources")
         if not resource:
@@ -202,7 +224,9 @@ def build(output, published=None):
                 or not re.fullmatch(r"[0-9a-f]{40}", commit or "")):
             raise ValueError("Invalid pinned SD resource location")
         raw = f"https://raw.githubusercontent.com/valleytechsolutions/Dragon-Detector/{commit}/web/"
-        resource_sums = sums(download(raw + "resources/SHA256SUMS.txt", MIB))
+        if commit not in resource_indexes:
+            resource_indexes[commit] = sums(download(raw + "resources/SHA256SUMS.txt", MIB))
+        resource_sums = resource_indexes[commit]
         name = path.split("/")[-1]
         digest = resource_sums[name]
         if path in resources:
