@@ -132,4 +132,5 @@ const html=readFileSync(new URL('../site/mosaico.html',import.meta.url),'utf8');
 const ui=readFileSync(new URL('../site/mosaico-install.js',import.meta.url),'utf8');
 assert.match(html,/mosaico-install\.js\?v=0\.14\.16-mosaico1/);
 assert.match(ui,/mosaico-flash\.js\?v=0\.14\.16-mosaico1/);
+assert.match(html,/mosaico-build-materials-0\.14\.16-beta1\/README\.html/);
 console.log('PASS: Mosaico package identity, image/partition geometry, checksums, chip/revision/capacity gates, safe failure cleanup and pinned S31 loader. No hardware accessed.');

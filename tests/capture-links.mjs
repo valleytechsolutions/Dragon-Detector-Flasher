@@ -5,4 +5,7 @@ const target='https://valleytech-dragon-detector.pages.dev/captures.html';
 assert.equal(html.split(`href="${target}"`).length-1,2);
 assert.match(html,/<nav[^>]*>[\s\S]*?Radio captures[\s\S]*?<\/nav>/);
 assert.doesNotMatch(html,/for badges, themes and file tools/);
+const mosaico=readFileSync(new URL('../site/mosaico.html',import.meta.url),'utf8');
+assert(mosaico.includes(`href="${target}?board=esp_mosaico">Radio captures</a>`));
+assert.doesNotMatch(mosaico,/for badges, themes and file tools/);
 console.log('PASS: direct saved-capture links in navigation and device help');
