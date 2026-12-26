@@ -24,11 +24,11 @@ function partitions() {
   view.setUint16(160, 0xebeb, true);
   return data;
 }
-async function fixture() {
+async function fixture(version='0.14.16') {
   const files = [image(), partitions(), new Uint8Array(0x2000).fill(0xff), image(128),new Uint8Array(0x2f0000).fill(0xff)];
-  const release = {schema:1, board:'esp_mosaico', hardware_revision:'1.2', version:'0.14.13', release_channel:'beta', beta_iteration:1,
-    build_id:'0.14.13-mosaico-beta.1', physical_validation:false, flash_size:0x1000000, installation_modes:['fresh'],
-    archive:{path:'dragon-detector-esp_mosaico-0.14.13-beta.1.zip',size:1024,sha256:'0'.repeat(64)}, parts:[]};
+  const release = {schema:1, board:'esp_mosaico', hardware_revision:'1.2', version, release_channel:'beta', beta_iteration:1,
+    build_id:`${version}-mosaico-beta.1`, physical_validation:false, flash_size:0x1000000, installation_modes:['fresh'],
+    archive:{path:`dragon-detector-esp_mosaico-${version}-beta.1.zip`,size:1024,sha256:'0'.repeat(64)}, parts:[]};
   for (const [i, [path, offset]] of [['bootloader.bin',0x2000],['partitions.bin',0x8000],['boot_app0.bin',0xe000],['firmware.bin',0x10000],['littlefs.bin',0xd10000]].entries()) {
     release.parts.push({path,offset,size:files[i].length,sha256:await sha256(files[i])});
   }
@@ -58,6 +58,16 @@ async function fixture() {
 const pass = await fixture();
 assert.deepEqual(await installMosaico(pass),{installed:true,reset:true});
 assert.deepEqual(pass.calls,['connect','security','capacity','hardware-revision','erase','write','restart','close']);
+for(const version of ['0.14.13','0.14.14','0.14.15','0.14.16']) {
+  const test=await fixture(version);
+  assert.equal(validateMosaicoRelease(test.release),test.release);
+}
+for(const version of ['0.14.12','0.14.17','0.15.0']) {
+  const test=await fixture(version);
+  assert.throws(()=>validateMosaicoRelease(test.release));
+}
+const wrongBuild=await fixture();wrongBuild.release.build_id='0.14.15-mosaico-beta.1';
+assert.throws(()=>validateMosaicoRelease(wrongBuild.release));
 
 for (const mutate of [
   x=>x.confirmedRevision=false, x=>x.confirmedErase=false,
@@ -118,4 +128,8 @@ await new Function('$', 'location', selection + '; return checkSelection();')(
 );
 assert.equal(destination,'https://example.test/Dragon-Detector-Flasher/mosaico.html');
 assert(app.includes("new Option('ESP-Mosaico CoreBoard v1.2 · experimental beta', 'esp_mosaico')"));
+const html=readFileSync(new URL('../site/mosaico.html',import.meta.url),'utf8');
+const ui=readFileSync(new URL('../site/mosaico-install.js',import.meta.url),'utf8');
+assert.match(html,/mosaico-install\.js\?v=0\.14\.16-mosaico1/);
+assert.match(ui,/mosaico-flash\.js\?v=0\.14\.16-mosaico1/);
 console.log('PASS: Mosaico package identity, image/partition geometry, checksums, chip/revision/capacity gates, safe failure cleanup and pinned S31 loader. No hardware accessed.');

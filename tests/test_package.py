@@ -8,10 +8,68 @@ import unittest
 import zipfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
-from build_site import unpack, P4, P4_TAG, P4_VERSION, P4_LAYOUTS
+from build_site import unpack, P4, P4_TAG, P4_VERSION, P4_LAYOUTS, AMOLED_216, AMOLED_216_NAME, AMOLED_216_LAYOUT
 
 
 class PackageValidation(unittest.TestCase):
+    def amoled_216_package(self, change=None):
+        info = {'board': AMOLED_216, 'name': AMOLED_216_NAME, 'version': '0.14.16',
+                'flash_size': 16*1024*1024, 'release_channel': 'experimental',
+                'hardware_validation': 'release-hardware-unverified'}
+        manifests = {}
+        for mode in ('update', 'factory'):
+            layout = AMOLED_216_LAYOUT + ([('littlefs.bin', 0x810000)] if mode == 'factory' else [])
+            manifests[mode] = {'name': f'Dragon Detector — {AMOLED_216_NAME} ({mode})',
+                'version': '0.14.16', 'release_channel': 'experimental',
+                'hardware_validation': 'release-hardware-unverified',
+                'new_install_prompt_erase': True, 'new_install_improv_wait_time': 0,
+                'builds': [{'chipFamily': 'ESP32-S3', 'parts': [
+                    {'path': name, 'offset': offset} for name, offset in layout]}]}
+        if change:
+            change(info, manifests)
+        buffer = io.BytesIO()
+        image = b'AMOLED 2.16 harmless fixture'
+        digest = hashlib.sha256(image).hexdigest()
+        names = [name for name, _ in AMOLED_216_LAYOUT] + ['littlefs.bin']
+        with zipfile.ZipFile(buffer, 'w') as archive:
+            archive.writestr('build-info.json', json.dumps(info))
+            for mode, manifest in manifests.items():
+                archive.writestr(mode + '.json', json.dumps(manifest))
+            for name in names:
+                archive.writestr(name, image)
+            archive.writestr('SHA256SUMS.txt', ''.join(f'{digest}  {name}\n' for name in names))
+        blob = buffer.getvalue()
+        return blob, hashlib.sha256(blob).hexdigest()
+
+    def test_amoled_216_preserves_experimental_identity_and_layout(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            blob, digest = self.amoled_216_package()
+            staged = unpack(blob, digest, AMOLED_216, '0.14.16', Path(tmp)/'board')
+            self.assertEqual(staged['flash_mb'], 16)
+            self.assertEqual(staged['manifests']['update']['release_channel'], 'experimental')
+            self.assertEqual(staged['manifests']['factory']['builds'][0]['parts'][-1],
+                             {'path': 'littlefs.bin', 'offset': 0x810000})
+            self.assertEqual((Path(tmp)/'board'/'firmware.bin').read_bytes(), b'AMOLED 2.16 harmless fixture')
+
+    def test_amoled_216_rejects_wrong_identity_status_or_layout_before_staging(self):
+        changes = [
+            lambda info, manifests: info.update(name='Elecrow CrowPanel 2.1 Rotary'),
+            lambda info, manifests: info.update(flash_size=32*1024*1024),
+            lambda info, manifests: info.pop('release_channel'),
+            lambda info, manifests: info.update(hardware_validation='physically-verified'),
+            lambda info, manifests: manifests['update'].update(release_channel='stable'),
+            lambda info, manifests: manifests['factory'].pop('hardware_validation'),
+            lambda info, manifests: manifests['factory']['builds'][0]['parts'][-1].update(offset=0xc10000),
+            lambda info, manifests: manifests['update']['builds'][0]['parts'].append({'path':'littlefs.bin','offset':0x810000}),
+        ]
+        for index, change in enumerate(changes):
+            with self.subTest(case=index), tempfile.TemporaryDirectory() as tmp:
+                blob, digest = self.amoled_216_package(change)
+                folder = Path(tmp)/'board'
+                with self.assertRaisesRegex(ValueError, 'AMOLED 2.16'):
+                    unpack(blob, digest, AMOLED_216, '0.14.16', folder)
+                self.assertFalse(folder.exists())
+
     def test_p4_application_slots_are_exact(self):
         for wrong_slot in (False, True):
             with self.subTest(wrong_slot=wrong_slot), tempfile.TemporaryDirectory() as tmp:

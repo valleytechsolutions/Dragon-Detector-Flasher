@@ -1,11 +1,11 @@
 import {i as installerModule} from './vendor/esp-web-tools-10.4.0/install-dialog-im156JnI.js';
 import {clockInstallDialogClass} from './clock-install-dialog.js?v=0.14.15';
-import {completeInstallSession, syncInstalledClock} from './install-clock.js';
-import {clockResultText} from './clock-verification.js';
-import {boardProfiles, validateManifest} from './board-profiles.js?v=20261203';
-import {resourceSetup} from './sd-resources.js';
+import {completeInstallSession, syncInstalledClock} from './install-clock.js?v=0.14.16';
+import {clockResultText} from './clock-verification.js?v=0.14.16';
+import {boardProfiles, validateManifest} from './board-profiles.js?v=0.14.16';
+import {resourceSetup} from './sd-resources.js?v=0.14.16';
 import {p4ManifestKey} from './p4-install.js?v=0.14.15';
-import {companionInstallerRoute, installerOptions} from './companion-routes.js?v=0.14.15';
+import {companionInstallerRoute, installerOptions} from './companion-routes.js?v=0.14.16';
 
 const $ = id => document.getElementById(id);
 customElements.define('release-install-dialog', clockInstallDialogClass(installerModule.EwtInstallDialog));
@@ -63,14 +63,16 @@ async function checkSelection() {
   const profile = boardProfiles[selected.id];
   $('board-name').textContent = selected.name;
   $('board-detail').textContent = [profile?.size ? profile.size + ' × ' + (profile.height ?? profile.size) : '', profile?.display, selected.flash_mb + ' MB flash'].filter(Boolean).join(' · ');
-  $('board-note').textContent = selected.id === 'stopwatch'
+  $('board-note').textContent = selected.id === 'waveshare_216'
+    ? 'Experimental release for the square 480 × 480 AMOLED 2.16 only. Final release hardware testing is pending. Use Fresh installation for the factory demo, another board profile or a build older than 0.14.16. Update is for this exact profile already running 0.14.16 or newer.'
+    : selected.id === 'stopwatch'
     ? 'StopWatch C152 has yellow and blue buttons. This is the 466 × 466 AMOLED model.'
     : selected.id === 'm5dial'
       ? 'Dial has a rotary ring and a 240 × 240 LCD. For the yellow-and-blue-button StopWatch, select StopWatch C152.'
       : selected.id === 'waveshare_206'
         ? 'Native rectangular layout with the full shared firmware. Version 0.14.13 adds the latest full-screen clocks, themed sweeps and portrait/landscape UI fixes.'
         : selected.id === 'waveshare_p4_knob'
-          ? '0.14.15 Beta 2 for ESP32-P4 revision 3.x. Includes the animated launcher, MP3, voice recording, USB Disk and Biscuit/JCMK node modes. Portal and Room Motion are pending. Use native USB for Update.'
+          ? '0.14.16 Beta 2 for ESP32-P4 revision 3.x. Includes the animated launcher, MP3, voice recording, USB Disk and Biscuit/JCMK node modes. Portal and Room Motion are pending. Use native USB for Update.'
           : '';
   $('confirm-text').textContent = 'My device is ' + selected.name + '.';
   $('download').href = selected.archive_url;

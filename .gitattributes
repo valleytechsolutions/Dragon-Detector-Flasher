@@ -1,0 +1,2 @@
+# The S31 installer verifies this pinned upstream bundle byte for byte.
+site/vendor/esptool-js-c3610b3/bundle.js -text

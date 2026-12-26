@@ -28,7 +28,7 @@ for (const board of ['chain_captain','waveshare_c5_169','waveshare_206']) {
 assert.equal(route('?redirect=https%3A%2F%2Fexample.com'), release + '?redirect=https%3A%2F%2Fexample.com&ui=release-20261126');
 
 const board = (id, version) => ({id, version, name:'Official '+id});
-const catalog = {boards:[board('stopwatch','0.14.15'),board('waveshare_p4_knob','0.14.12'),board('waveshare_206','0.14.15')]};
+const catalog = {boards:[board('stopwatch','0.14.16'),board('waveshare_p4_knob','0.14.12'),board('waveshare_206','0.14.16')]};
 const expected = new Map([
   ['chain_captain',origin+'?board=chain_captain#install'],
   ['waveshare_c5_169',origin+'?board=waveshare_c5_169#install'],
@@ -40,9 +40,9 @@ for (const [id, url] of expected) assert.equal(companionInstallerRoute(id,catalo
 for (const id of ['stopwatch','waveshare_p4_knob','esp_mosaico','unknown','__proto__','https://example.com','waveshare_206&redirect=https://example.com']) {
   assert.equal(companionInstallerRoute(id,catalog),null);
 }
-for (const [id, version] of [['waveshare_206','0.14.15'],['chain_captain','0.14.15'],['waveshare_c5_169','0.14.15'],['guition_185_beta','0.14.15']]) {
+for (const [id, version] of [['waveshare_206','0.14.16'],['chain_captain','0.14.16'],['waveshare_c5_169','0.14.16'],['guition_185_beta','0.14.16']]) {
   for (const older of ['0.9.9',version]) assert.equal(companionInstallerRoute(id,{boards:[board(id,older)]}),expected.get(id));
-  for (const newer of ['0.14.16','0.15.0','1.0.0']) {
+  for (const newer of ['0.14.17','0.15.0','1.0.0']) {
     const future={boards:[board(id,newer)]};
     assert.equal(companionInstallerRoute(id,future),null);
     assert.equal(installerOptions(future).find(option=>option.id===id).name,'Official '+id);
@@ -52,7 +52,7 @@ for (const [id, version] of [['waveshare_206','0.14.15'],['chain_captain','0.14.
 const options=installerOptions(catalog);
 assert.equal(new Set(options.map(option=>option.id)).size,options.length);
 for (const id of expected.keys()) assert(options.find(option=>option.id===id).name.includes('↗'));
-assert.equal(installerOptions({boards:[...catalog.boards,board('chain_captain','0.14.15')]}).filter(option=>option.id==='chain_captain').length,1);
+assert.equal(installerOptions({boards:[...catalog.boards,board('chain_captain','0.14.16')]}).filter(option=>option.id==='chain_captain').length,1);
 
 // Execute the real selection branch, including the separate Mosaico branch.
 const app=fs.readFileSync(new URL('../site/app.js',import.meta.url),'utf8');

@@ -19,8 +19,12 @@ ROOT = Path(__file__).resolve().parents[1]
 RELEASES = "https://github.com/valleytechsolutions/Dragon-Detector/releases"
 MIB = 1024 * 1024
 P4 = "waveshare_p4_knob"
-P4_TAG = "v0.14.15-p4-beta.2"
-P4_VERSION = "0.14.15"
+P4_TAG = "v0.14.16-p4-beta.2"
+P4_VERSION = "0.14.16"
+AMOLED_216 = "waveshare_216"
+AMOLED_216_NAME = "Waveshare ESP32-S3-Touch-AMOLED-2.16"
+AMOLED_216_LAYOUT = [("bootloader.bin", 0), ("partitions.bin", 0x8000),
+                    ("boot_app0.bin", 0xe000), ("firmware.bin", 0x10000)]
 P4_LAYOUTS = {
     "update": [("firmware.bin", 0x10000)],
     "update-app1": [("firmware.bin", 0x610000)],
@@ -67,6 +71,11 @@ def unpack(blob, digest, board, version, destination):
         info = json.loads(archive.read("build-info.json"))
         if info["board"] != board or info["version"] != version:
             raise ValueError(f"{board}: package identity mismatch")
+        if board == AMOLED_216 and (info["name"] != AMOLED_216_NAME or info["flash_size"] != 16 * MIB
+                or not re.fullmatch(r"0\.14\.(?:1[6-9]|[2-9]\d|\d{3,})", version)
+                or info.get("release_channel") != "experimental"
+                or info.get("hardware_validation") != "release-hardware-unverified"):
+            raise ValueError("AMOLED 2.16 package identity, capacity or experimental status mismatch")
         checksums = sums(archive.read("SHA256SUMS.txt"))
         payloads = {}
         manifests = {}
@@ -79,6 +88,15 @@ def unpack(blob, digest, board, version, destination):
             build = manifest["builds"][0]
             if build["chipFamily"] != ("ESP32-P4" if board == P4 else "ESP32-S3"):
                 raise ValueError(f"{board}: unsupported processor")
+            if board == AMOLED_216:
+                layout = AMOLED_216_LAYOUT + ([("littlefs.bin", 0x810000)] if mode == "factory" else [])
+                if (manifest.get("name") != f"Dragon Detector — {AMOLED_216_NAME} ({mode})"
+                        or manifest.get("release_channel") != "experimental"
+                        or manifest.get("hardware_validation") != "release-hardware-unverified"
+                        or manifest.get("new_install_prompt_erase") is not True
+                        or manifest.get("new_install_improv_wait_time") != 0
+                        or [(p["path"], p["offset"]) for p in build["parts"]] != layout):
+                    raise ValueError("AMOLED 2.16 manifest identity, layout or experimental status mismatch")
             if board == P4 and ([(p["path"], p["offset"]) for p in build["parts"]] != P4_LAYOUTS[mode]
                                 or manifest.get("release_channel") != "beta"
                                 or manifest.get("beta_iteration") != 2

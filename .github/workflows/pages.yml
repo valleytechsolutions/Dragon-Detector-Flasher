@@ -24,6 +24,8 @@ jobs:
         run: python -m unittest discover -s tests -v
       - name: Check hardware mismatch protection
         run: node tests/hardware-check.mjs
+      - name: Check Waveshare AMOLED 2.16 release compatibility
+        run: node tests/waveshare-216.mjs
       - name: Check Mosaico beta installation
         run: node tests/mosaico-install.mjs
       - name: Check P4 update preflight and recovery

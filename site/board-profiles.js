@@ -1,6 +1,7 @@
 import {firmwareAtLeast,knownFirmware} from './firmware-version.js?v=0.14.15';
-import {resourceSetup} from "./sd-resources.js?v=0.14.15";
+import {resourceSetup} from "./sd-resources.js?v=0.14.16";
 export const boardProfiles=Object.freeze({
+  waveshare_216:{name:'Waveshare ESP32-S3-Touch-AMOLED-2.16 · Experimental',firmwareName:'Waveshare ESP32-S3-Touch-AMOLED-2.16',size:480,shape:'square',display:'Square AMOLED · touch · PCF85063 RTC · microSD · experimental',filesystemOffset:0x810000,minVersion:'0.14.16',experimental:true,releaseChannel:'experimental',hardwareValidation:'release-hardware-unverified',storage:'16 MB flash · 8 MB PSRAM · 7.94 MiB internal files · optional FAT32 microSD. Release hardware validation is pending.'},
   waveshare_p4_knob:{name:'Waveshare P4 Knob AMOLED 1.75X · Beta 2',firmwareName:'Waveshare ESP32-P4-Knob-Touch-AMOLED-1.75',size:466,display:'AMOLED · touch and rotary dial · RTC · microSD',filesystemOffset:0xc10000},
   waveshare_206:{name:'Waveshare ESP32-S3-Touch-AMOLED-2.06',firmwareName:'Waveshare ESP32-S3-Touch-AMOLED-2.06',size:410,height:502,display:'410 × 502 AMOLED · portrait and landscape · touch · RTC · microSD',filesystemOffset:0xc10000,minVersion:'0.14.9',experimental:true,storage:'32 MB flash · 8 MB PSRAM · full shared firmware · optional FAT32 microSD.'},
   waveshare_143c:{name:'Waveshare ESP32-S3-Touch-AMOLED-1.43C · Beta',firmwareName:'Waveshare ESP32-S3-Touch-AMOLED-1.43C',size:466,display:'Round AMOLED · touch · BOOT navigation · speaker connector',filesystemOffset:0x410000,minVersion:'0.14.7',experimental:true,storage:'8 MB flash · 8 MB PSRAM · 3.94 MiB shared user storage. No SD slot or SD controls. Save captures internally and download over USB. No hardware RTC or GPS.',features:'Full radar, built-in themes plus an optional personal design, badge, clocks, locksport timers, radio tools and BLE Lab. Touch plus one-button navigation: a short BOOT press steps Radar, Main menu, Utilities, Badge and Clock; hold it for the main menu; on timers press to start or pause and double-press for Lap/Finish or Reset. PWR is the hardware power key. Sound needs a speaker on the speaker connector. Battery level is estimated from cell voltage. USB or saved-Wi-Fi clock setup after a full power-off. Only for the 1.43C / 1.43C-EN; the 16 MB 1.43 / 1.43-B uses different wiring. Hardware checks are listed in the board guide.'},
@@ -29,13 +30,14 @@ export function validateManifest(data,board,mode,slot=0){
     if((slot!==0&&slot!==1)||(mode==='factory'&&slot!==0))throw new Error('Invalid P4 application slot.');
     const parts=mode==='factory'?[['bootloader.bin',0x2000],['partitions.bin',0x8000],['boot_app0.bin',0xe000],['firmware.bin',0x10000],['littlefs.bin',0xc10000]]:[['firmware.bin',slot===1?0x610000:0x10000]];
     const build=data?.builds?.[0];
-    if(data?.name!==`Dragon Detector — ${profile.firmwareName} (${mode})`||!['0.14.12','0.14.14','0.14.15'].includes(data.version)||data.release_channel!=='beta'||data.beta_iteration!==2||
+    if(data?.name!==`Dragon Detector — ${profile.firmwareName} (${mode})`||!['0.14.12','0.14.14','0.14.15','0.14.16'].includes(data.version)||data.release_channel!=='beta'||data.beta_iteration!==2||
        data.new_install_prompt_erase!==(mode==='factory')||data.new_install_improv_wait_time!==0||data.builds?.length!==1||build?.chipFamily!=='ESP32-P4'||
        build.parts?.length!==parts.length||parts.some(([path,offset],i)=>build.parts[i]?.path!==path||build.parts[i]?.offset!==offset))
       throw new Error('The manifest does not match the P4 Knob Beta 2 and selected app slot.');
     return data;
   }
   const expected=[['bootloader.bin',0],['partitions.bin',0x8000],['boot_app0.bin',0xe000],['firmware.bin',0x10000]];
+  if(board==='waveshare_216'&&(!firmwareAtLeast(data?.version,profile.minVersion)||data?.release_channel!==profile.releaseChannel||data?.hardware_validation!==profile.hardwareValidation))throw new Error('Waveshare AMOLED 2.16 requires its matching 0.14.16 or newer experimental manifest and hardware-validation status.');
   if(board==='waveshare_206'&&!firmwareAtLeast(data?.version,profile.minVersion))throw new Error('Waveshare AMOLED 2.06 requires its matching 0.14.9 or newer manifest.');
   if(mode==='factory')expected.push(['littlefs.bin',profile.filesystemOffset]);
   if(mode==='factory'&&board==='waveshare'&&firmwareAtLeast(data?.version,'0.9.8'))expected.push(['reconfs.bin',profile.reconOffset]);
