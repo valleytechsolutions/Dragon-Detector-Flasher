@@ -1,5 +1,5 @@
-import {firmwareAtLeast,knownFirmware} from './firmware-version.js?v=0.14.15';
-import {resourceSetup} from "./sd-resources.js?v=0.14.16";
+import {firmwareAtLeast,knownFirmware} from './firmware-version.js?v=0.14.17';
+import {resourceSetup} from "./sd-resources.js?v=0.14.17";
 export const boardProfiles=Object.freeze({
   waveshare_216:{name:'Waveshare ESP32-S3-Touch-AMOLED-2.16 · Experimental',firmwareName:'Waveshare ESP32-S3-Touch-AMOLED-2.16',size:480,shape:'square',display:'Square AMOLED · touch · PCF85063 RTC · microSD · experimental',filesystemOffset:0x810000,minVersion:'0.14.16',experimental:true,releaseChannel:'experimental',hardwareValidation:'release-hardware-unverified',storage:'16 MB flash · 8 MB PSRAM · 7.94 MiB internal files · optional FAT32 microSD. Release hardware validation is pending.'},
   waveshare_p4_knob:{name:'Waveshare P4 Knob AMOLED 1.75X · Beta 2',firmwareName:'Waveshare ESP32-P4-Knob-Touch-AMOLED-1.75',size:466,display:'AMOLED · touch and rotary dial · RTC · microSD',filesystemOffset:0xc10000},
@@ -30,7 +30,7 @@ export function validateManifest(data,board,mode,slot=0){
     if((slot!==0&&slot!==1)||(mode==='factory'&&slot!==0))throw new Error('Invalid P4 application slot.');
     const parts=mode==='factory'?[['bootloader.bin',0x2000],['partitions.bin',0x8000],['boot_app0.bin',0xe000],['firmware.bin',0x10000],['littlefs.bin',0xc10000]]:[['firmware.bin',slot===1?0x610000:0x10000]];
     const build=data?.builds?.[0];
-    if(data?.name!==`Dragon Detector — ${profile.firmwareName} (${mode})`||!['0.14.12','0.14.14','0.14.15','0.14.16'].includes(data.version)||data.release_channel!=='beta'||data.beta_iteration!==2||
+    if(data?.name!==`Dragon Detector — ${profile.firmwareName} (${mode})`||!['0.14.12','0.14.14','0.14.15','0.14.16','0.14.17'].includes(data.version)||data.release_channel!=='beta'||data.beta_iteration!==2||
        data.new_install_prompt_erase!==(mode==='factory')||data.new_install_improv_wait_time!==0||data.builds?.length!==1||build?.chipFamily!=='ESP32-P4'||
        build.parts?.length!==parts.length||parts.some(([path,offset],i)=>build.parts[i]?.path!==path||build.parts[i]?.offset!==offset))
       throw new Error('The manifest does not match the P4 Knob Beta 2 and selected app slot.');

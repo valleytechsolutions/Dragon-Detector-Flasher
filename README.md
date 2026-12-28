@@ -12,7 +12,7 @@ The Pages workflow checks the latest official Dragon Detector release at minutes
 
 The [Waveshare AMOLED 2.16](https://valleytechsolutions.github.io/Dragon-Detector-Flasher/?board=waveshare_216) is an experimental release profile starting with 0.14.16: square 480 × 480 display, 16 MB flash, RTC and optional microSD. Final release hardware testing is pending. Use Fresh installation for the factory demo, another board profile or builds older than 0.14.16. Update is for this exact profile already running 0.14.16 or newer.
 
-Firmware comes from the published release files. The [Waveshare P4 Knob](https://valleytechsolutions.github.io/Dragon-Detector-Flasher/?board=waveshare_p4_knob) uses its own 0.14.16 Beta 2 GitHub prerelease. Portal and Room Motion are pending. Models without packages here remain available through the [separate beta installers](https://valleytech-dragon-detector.pages.dev/#install).
+Firmware comes from the published release files. The [Waveshare P4 Knob](https://valleytechsolutions.github.io/Dragon-Detector-Flasher/?board=waveshare_p4_knob) uses its own 0.14.17 Beta 2 GitHub prerelease. Portal and Room Motion are pending. Models without packages here remain available through the [separate beta installers](https://valleytech-dragon-detector.pages.dev/#install).
 
 [Badge Studio](https://valleytech-dragon-detector.pages.dev/#studio), [Theme Creator](https://valleytech-dragon-detector.pages.dev/#theme-studio) and [hardware details and purchase links](https://valleytech-dragon-detector.pages.dev/#buy-hardware) remain on Cloudflare. Artwork uploads are a separate step after firmware installation and clock setup; close the installer's USB connection before connecting an editor.
 

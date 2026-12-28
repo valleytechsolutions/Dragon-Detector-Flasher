@@ -24,7 +24,7 @@ function partitions() {
   view.setUint16(160, 0xebeb, true);
   return data;
 }
-async function fixture(version='0.14.16') {
+async function fixture(version='0.14.17') {
   const files = [image(), partitions(), new Uint8Array(0x2000).fill(0xff), image(128),new Uint8Array(0x2f0000).fill(0xff)];
   const release = {schema:1, board:'esp_mosaico', hardware_revision:'1.2', version, release_channel:'beta', beta_iteration:1,
     build_id:`${version}-mosaico-beta.1`, physical_validation:false, flash_size:0x1000000, installation_modes:['fresh'],
@@ -58,11 +58,11 @@ async function fixture(version='0.14.16') {
 const pass = await fixture();
 assert.deepEqual(await installMosaico(pass),{installed:true,reset:true});
 assert.deepEqual(pass.calls,['connect','security','capacity','hardware-revision','erase','write','restart','close']);
-for(const version of ['0.14.13','0.14.14','0.14.15','0.14.16']) {
+for(const version of ['0.14.13','0.14.14','0.14.15','0.14.16','0.14.17']) {
   const test=await fixture(version);
   assert.equal(validateMosaicoRelease(test.release),test.release);
 }
-for(const version of ['0.14.12','0.14.17','0.15.0']) {
+for(const version of ['0.14.12','0.14.18','0.15.0']) {
   const test=await fixture(version);
   assert.throws(()=>validateMosaicoRelease(test.release));
 }
@@ -130,7 +130,7 @@ assert.equal(destination,'https://example.test/Dragon-Detector-Flasher/mosaico.h
 assert(app.includes("new Option('ESP-Mosaico CoreBoard v1.2 · experimental beta', 'esp_mosaico')"));
 const html=readFileSync(new URL('../site/mosaico.html',import.meta.url),'utf8');
 const ui=readFileSync(new URL('../site/mosaico-install.js',import.meta.url),'utf8');
-assert.match(html,/mosaico-install\.js\?v=0\.14\.16-mosaico1/);
-assert.match(ui,/mosaico-flash\.js\?v=0\.14\.16-mosaico1/);
-assert.match(html,/mosaico-build-materials-0\.14\.16-beta1\/README\.html/);
+assert.match(html,/mosaico-install\.js\?v=0\.14\.17-mosaico1/);
+assert.match(ui,/mosaico-flash\.js\?v=0\.14\.17-mosaico1/);
+assert.match(html,/mosaico-build-materials-0\.14\.17-beta1\/README\.html/);
 console.log('PASS: Mosaico package identity, image/partition geometry, checksums, chip/revision/capacity gates, safe failure cleanup and pinned S31 loader. No hardware accessed.');

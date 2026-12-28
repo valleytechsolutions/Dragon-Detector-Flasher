@@ -13,7 +13,10 @@ assert.equal(profile.filesystemOffset,0x810000);
 assert.equal(profile.minVersion,'0.14.16');
 assert.equal(profile.experimental,true);
 const identity=version=>`BADGE_INFO ${version} 480 READY ${name}`;
-assert.equal(connectedProfile(parseBadgeInfo(identity('0.14.16'))),board);
+for(const version of ['0.14.16','0.14.17']) {
+  assert.equal(connectedProfile(parseBadgeInfo(identity(version))),board);
+  assert.equal(hasWifiClock(board,version),true);
+}
 assert.equal(connectedProfile(parseBadgeInfo('BADGE_INFO 0.14.16 480 READY Elecrow CrowPanel 2.1 Rotary')),'elecrow_21');
 for(const line of [identity('0.14.15'),identity('0.15.0'),identity('0.14.16').replace('480','466'),
   identity('0.14.16').replace('READY','RADAR_ONLY'),identity('0.14.16').replace('READY','LITE'),
@@ -21,10 +24,10 @@ for(const line of [identity('0.14.15'),identity('0.15.0'),identity('0.14.16').re
 assert.equal(hasWifiClock(board,'0.14.16'),true);
 assert.equal(hasWifiClock(board,'0.14.15'),false);
 
-for(const mode of ['update','factory']) {
+for(const version of ['0.14.16','0.14.17']) for(const mode of ['update','factory']) {
   const parts=[['bootloader.bin',0],['partitions.bin',0x8000],['boot_app0.bin',0xe000],['firmware.bin',0x10000]];
   if(mode==='factory') parts.push(['littlefs.bin',0x810000]);
-  const manifest={name:`Dragon Detector — ${name} (${mode})`,version:'0.14.16',
+  const manifest={name:`Dragon Detector — ${name} (${mode})`,version,
     release_channel:'experimental',hardware_validation:'release-hardware-unverified',
     new_install_prompt_erase:true,new_install_improv_wait_time:0,sdResources:{...resourcePack},
     builds:[{chipFamily:'ESP32-S3',parts:parts.map(([path,offset])=>({path,offset}))}]};
