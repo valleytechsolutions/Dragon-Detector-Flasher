@@ -95,7 +95,8 @@ def unpack(blob, digest, board, version, destination):
         if board == AMOLED_216 and (info["name"] != AMOLED_216_NAME or info["flash_size"] != 16 * MIB
                 or not re.fullmatch(r"0\.14\.(?:1[6-9]|[2-9]\d|\d{3,})", version)
                 or info.get("release_channel") != "experimental"
-                or info.get("hardware_validation") != "release-hardware-unverified"):
+                or info.get("hardware_validation") not in (
+                    "release-hardware-unverified", "updated-build-physical-check-pending")):
             raise ValueError("AMOLED 2.16 package identity, capacity or experimental status mismatch")
         checksums = sums(archive.read("SHA256SUMS.txt"))
         payloads = {}

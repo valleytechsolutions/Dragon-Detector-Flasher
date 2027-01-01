@@ -57,6 +57,8 @@ class PackageValidation(unittest.TestCase):
             lambda info, manifests: info.update(flash_size=32*1024*1024),
             lambda info, manifests: info.pop('release_channel'),
             lambda info, manifests: info.update(hardware_validation='physically-verified'),
+            lambda info, manifests: info.pop('hardware_validation'),
+            lambda info, manifests: info.update(hardware_validation='unknown'),
             lambda info, manifests: manifests['update'].update(release_channel='stable'),
             lambda info, manifests: manifests['factory'].pop('hardware_validation'),
             lambda info, manifests: manifests['factory']['builds'][0]['parts'][-1].update(offset=0xc10000),
@@ -69,6 +71,20 @@ class PackageValidation(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, 'AMOLED 2.16'):
                     unpack(blob, digest, AMOLED_216, '0.14.16', folder)
                 self.assertFalse(folder.exists())
+
+    def test_amoled_216_accepts_updated_build_pending_physical_checks(self):
+        def updated_release(info, manifests):
+            info.update(version='0.14.18', hardware_validation='updated-build-physical-check-pending')
+            for manifest in manifests.values():
+                manifest['version'] = '0.14.18'
+
+        with tempfile.TemporaryDirectory() as tmp:
+            blob, digest = self.amoled_216_package(updated_release)
+            staged = unpack(blob, digest, AMOLED_216, '0.14.18', Path(tmp)/'board')
+            for manifest in staged['manifests'].values():
+                self.assertEqual(manifest['release_channel'], 'experimental')
+                self.assertEqual(manifest['hardware_validation'], 'release-hardware-unverified')
+            self.assertEqual((Path(tmp)/'board'/'firmware.bin').read_bytes(), b'AMOLED 2.16 harmless fixture')
 
     def test_p4_application_slots_are_exact(self):
         for wrong_slot in (False, True):
