@@ -12,11 +12,11 @@ assert.equal(p4UpdateSlot(layout(302, 0x610000)), 1);
 for (const value of [layout(102, 0x10000), layout(302, 0x10000, 0x610000), layout(302, 0x2000), 'UNKNOWN'])
   assert.throws(() => p4UpdateSlot(value));
 const p4Update = {name:'Dragon Detector — Waveshare ESP32-P4-Knob-Touch-AMOLED-1.75 (update)',
-  version:'0.14.17', release_channel:'beta', beta_iteration:2, new_install_prompt_erase:false,
+  version:'0.14.18', release_channel:'beta', beta_iteration:2, new_install_prompt_erase:false,
   new_install_improv_wait_time:0, builds:[{chipFamily:'ESP32-P4', parts:[{path:'firmware.bin', offset:0x610000}]}]};
 assert.equal(validateManifest(p4Update,p4,'update',1), p4Update);
-for(const version of ['0.14.12','0.14.14','0.14.15','0.14.16','0.14.17']) assert.equal(validateManifest({...p4Update,version},p4,'update',1).version,version);
-assert.throws(()=>validateManifest({...p4Update,version:'0.14.18'},p4,'update',1));
+for(const version of ['0.14.12','0.14.14','0.14.15','0.14.16','0.14.17','0.14.18']) assert.equal(validateManifest({...p4Update,version},p4,'update',1).version,version);
+assert.throws(()=>validateManifest({...p4Update,version:'0.14.19'},p4,'update',1));
 assert.throws(() => validateManifest(p4Update,p4,'update',0));
 assert.throws(() => validateManifest(p4Update,'waveshare_185b','update'));
 

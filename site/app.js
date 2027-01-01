@@ -68,9 +68,9 @@ async function checkSelection() {
     : selected.id === 'm5dial'
       ? 'Dial has a rotary ring and a 240 × 240 LCD. For the yellow-and-blue-button StopWatch, select StopWatch C152.'
       : selected.id === 'waveshare_206'
-        ? 'Native rectangular layout with the full shared firmware. Version 0.14.17 adds BLE observation views and keeps session controls visible in portrait and landscape.'
+        ? 'Native rectangular layout with the full shared firmware. Version 0.14.18 updates capture and session recovery while preserving the native display layout. Physical checks of this updated application are pending.'
         : selected.id === 'waveshare_p4_knob'
-          ? '0.14.17 Beta 2 for ESP32-P4 revision 3.x. Includes the animated launcher, MP3, voice recording, USB Disk and Biscuit/JCMK node modes. Portal and Room Motion are pending. Use native USB for Update.'
+          ? selected.version + ' Beta 2 for ESP32-P4 revision 3.x. Includes the animated launcher, MP3, voice recording, USB Disk and Biscuit/JCMK node modes. Portal and Room Motion are pending. Use native USB for Update.'
           : '';
   $('confirm-text').textContent = 'My device is ' + selected.name + '.';
   $('download').href = selected.archive_url;

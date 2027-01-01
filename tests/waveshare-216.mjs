@@ -13,7 +13,7 @@ assert.equal(profile.filesystemOffset,0x810000);
 assert.equal(profile.minVersion,'0.14.16');
 assert.equal(profile.experimental,true);
 const identity=version=>`BADGE_INFO ${version} 480 READY ${name}`;
-for(const version of ['0.14.16','0.14.17']) {
+for(const version of ['0.14.16','0.14.17','0.14.18']) {
   assert.equal(connectedProfile(parseBadgeInfo(identity(version))),board);
   assert.equal(hasWifiClock(board,version),true);
 }
@@ -28,7 +28,7 @@ assert.equal(parseBadgeInfo(noStorage),null);
 assert.equal(connectedProfile(parseBadgeIdentity(noStorage)),board);
 assert.equal(parseBadgeIdentity(noStorage).storage,false);
 
-for(const version of ['0.14.16','0.14.17']) for(const mode of ['update','factory']) {
+for(const version of ['0.14.16','0.14.17','0.14.18']) for(const mode of ['update','factory']) {
   const parts=[['bootloader.bin',0],['partitions.bin',0x8000],['boot_app0.bin',0xe000],['firmware.bin',0x10000]];
   if(mode==='factory') parts.push(['littlefs.bin',0x810000]);
   const manifest={name:`Dragon Detector — ${name} (${mode})`,version,
