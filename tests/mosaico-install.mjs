@@ -130,7 +130,7 @@ assert.equal(destination,'https://example.test/Dragon-Detector-Flasher/mosaico.h
 assert(app.includes("new Option('ESP-Mosaico CoreBoard v1.2 · experimental beta', 'esp_mosaico')"));
 const html=readFileSync(new URL('../site/mosaico.html',import.meta.url),'utf8');
 const ui=readFileSync(new URL('../site/mosaico-install.js',import.meta.url),'utf8');
-assert.match(html,/mosaico-install\.js\?v=0\.14\.17-mosaico1/);
-assert.match(ui,/mosaico-flash\.js\?v=0\.14\.17-mosaico1/);
+assert.match(html,/mosaico-install\.js\?v=0\.14\.18-mosaico1/);
+assert.match(ui,/mosaico-flash\.js\?v=0\.14\.18-mosaico1/);
 assert.match(html,/mosaico-build-materials-0\.14\.17-beta1\/README\.html/);
 console.log('PASS: Mosaico package identity, image/partition geometry, checksums, chip/revision/capacity gates, safe failure cleanup and pinned S31 loader. No hardware accessed.');

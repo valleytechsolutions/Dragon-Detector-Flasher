@@ -1,5 +1,5 @@
-import {firmwareAtLeast,knownFirmware} from './firmware-version.js?v=0.14.17';
-import {resourceSetup} from "./sd-resources.js?v=0.14.17";
+import {firmwareAtLeast,knownFirmware} from './firmware-version.js?v=0.14.18';
+import {resourceSetup} from "./sd-resources.js?v=0.14.18";
 export const boardProfiles=Object.freeze({
   waveshare_216:{name:'Waveshare ESP32-S3-Touch-AMOLED-2.16 · Experimental',firmwareName:'Waveshare ESP32-S3-Touch-AMOLED-2.16',size:480,shape:'square',display:'Square AMOLED · touch · PCF85063 RTC · microSD · experimental',filesystemOffset:0x810000,minVersion:'0.14.16',experimental:true,releaseChannel:'experimental',hardwareValidation:'release-hardware-unverified',storage:'16 MB flash · 8 MB PSRAM · 7.94 MiB internal files · optional FAT32 microSD. Release hardware validation is pending.'},
   waveshare_p4_knob:{name:'Waveshare P4 Knob AMOLED 1.75X · Beta 2',firmwareName:'Waveshare ESP32-P4-Knob-Touch-AMOLED-1.75',size:466,display:'AMOLED · touch and rotary dial · RTC · microSD',filesystemOffset:0xc10000},

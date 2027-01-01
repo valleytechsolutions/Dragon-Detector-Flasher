@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {boardProfiles, connectedProfile, validateManifest} from '../site/board-profiles.js';
-import {parseBadgeInfo, hasWifiClock} from '../site/firmware-compat.js';
+import {parseBadgeInfo, parseBadgeIdentity, hasWifiClock} from '../site/firmware-compat.js';
 import {companionInstallerRoute, installerOptions} from '../site/companion-routes.js';
 import {resourcePack, resourceSetup} from '../site/sd-resources.js';
 import {syncInstalledClock} from '../site/install-clock.js';
@@ -23,6 +23,10 @@ for(const line of [identity('0.14.15'),identity('0.15.0'),identity('0.14.16').re
   identity('0.14.16').replace(name,'Unknown 480 board')]) assert.equal(parseBadgeInfo(line),null,line);
 assert.equal(hasWifiClock(board,'0.14.16'),true);
 assert.equal(hasWifiClock(board,'0.14.15'),false);
+const noStorage=identity('0.14.16').replace('READY','NO_STORAGE');
+assert.equal(parseBadgeInfo(noStorage),null);
+assert.equal(connectedProfile(parseBadgeIdentity(noStorage)),board);
+assert.equal(parseBadgeIdentity(noStorage).storage,false);
 
 for(const version of ['0.14.16','0.14.17']) for(const mode of ['update','factory']) {
   const parts=[['bootloader.bin',0],['partitions.bin',0x8000],['boot_app0.bin',0xe000],['firmware.bin',0x10000]];

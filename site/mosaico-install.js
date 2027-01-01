@@ -1,5 +1,5 @@
 import {ESPLoader, Transport} from './vendor/esptool-js-c3610b3/bundle.js';
-import {installMosaico, validateMosaicoRelease, verifyMosaicoFiles} from './mosaico-flash.js?v=0.14.17-mosaico1';
+import {installMosaico, validateMosaicoRelease, verifyMosaicoFiles} from './mosaico-flash.js?v=0.14.18-mosaico1';
 
 const $ = id => document.getElementById(id);
 const packageURL = new URL('https://valleytech-dragon-detector.pages.dev/betas/esp-mosaico-v1.2/release.json');

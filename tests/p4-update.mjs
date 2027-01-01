@@ -44,6 +44,10 @@ for (const [address, slot] of [[0x10000, 0], [0x610000, 1]]) {
   assert.deepEqual(port.calls, ['open', 'signals', 'badge info', 'install layout', 'close']);
 }
 
+const noStorage=usbFixture({info:identity.replace(' READY ',' NO_STORAGE ')});
+assert.equal(await readP4UpdateSlot(noStorage),0,'Layout and identity queries require no mounted filesystem');
+assert.deepEqual(noStorage.calls,['open','signals','badge info','install layout','close']);
+
 // Recovery must work when the board has factory firmware or only its ROM loader.
 // It must never require a running Dragon Detector identity or layout response.
 const recovery = usbFixture({info:'Factory demo', installedLayout:'UNKNOWN'});
@@ -59,6 +63,7 @@ assert.deepEqual(retry.calls, ['open', 'signals', 'badge info', 'install layout'
 for (const [config, error, queriedLayout] of [
   [{info:'Factory demo'}, /P4 Update needs Dragon Detector running on native USB/, false],
   [{info: 'BADGE_INFO 0.14.13 466 READY M5Stack StopWatch C152'}, /running Waveshare P4/, false],
+  [{info: 'BADGE_INFO 0.14.13 466 NO_STORAGE M5Stack StopWatch C152'}, /running Waveshare P4/, false],
   [{installedLayout: layout(0x10000, 0x610000)}, /pending boot change/, true],
   [{installedLayout: layout(0x10000, 0x10000, 102)}, /revision 3/, true],
   [{installedLayout: layout(0x2000)}, /outside the supported P4 slots/, true]

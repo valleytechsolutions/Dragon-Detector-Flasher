@@ -1,11 +1,12 @@
 import {i as installerModule} from './vendor/esp-web-tools-10.4.0/install-dialog-im156JnI.js';
-import {clockInstallDialogClass} from './clock-install-dialog.js?v=0.14.17';
-import {completeInstallSession, syncInstalledClock} from './install-clock.js?v=0.14.17';
-import {clockResultText} from './clock-verification.js?v=0.14.17';
-import {boardProfiles, validateManifest} from './board-profiles.js?v=0.14.17';
-import {resourceSetup} from './sd-resources.js?v=0.14.17';
-import {p4ManifestKey} from './p4-install.js?v=0.14.17';
-import {companionInstallerRoute, installerOptions} from './companion-routes.js?v=0.14.17';
+import {clockInstallDialogClass} from './clock-install-dialog.js?v=0.14.18';
+import {completeInstallSession, syncInstalledClock} from './install-clock.js?v=0.14.18';
+import {clockResultText} from './clock-verification.js?v=0.14.18';
+import {boardProfiles, validateManifest} from './board-profiles.js?v=0.14.18';
+import {resourceSetup} from './sd-resources.js?v=0.14.18';
+import {p4ManifestKey} from './p4-install.js?v=0.14.18';
+import {companionInstallerRoute, installerOptions} from './companion-routes.js?v=0.14.18';
+import {verifyManifestFiles, createVerifiedInstallManifest} from './verified-install.js?v=0.14.18';
 
 const $ = id => document.getElementById(id);
 customElements.define('release-install-dialog', clockInstallDialogClass(installerModule.EwtInstallDialog));
@@ -17,6 +18,7 @@ let ready = false;
 let busy = false;
 let generation = 0;
 let pending;
+let verifiedFiles;
 
 function status(text, error = false) {
   $('status').textContent = text;
@@ -30,11 +32,6 @@ function controls() {
   $('auto-clock').disabled = busy;
   $('install').disabled = busy || !ready || !$('confirm').checked || !supported;
   $('sync').disabled = busy || !selection || !supported || !boardProfiles[selection.id];
-}
-
-async function sha256(data) {
-  const hash = await crypto.subtle.digest('SHA-256', data);
-  return [...new Uint8Array(hash)].map(b => b.toString(16).padStart(2, '0')).join('');
 }
 
 async function checkSelection() {
@@ -53,6 +50,7 @@ async function checkSelection() {
   const {signal} = pending;
   selection = catalog.boards.find(board => board.id === $('board').value);
   ready = false;
+  verifiedFiles = null;
   $('confirm').checked = false;
   $('details').hidden = !selection;
   $('download').hidden = $('checksums').hidden = !selection;
@@ -103,13 +101,9 @@ async function checkSelection() {
       $('sd-help').replaceChildren(sd.title + '. ' + sd.instructions + ' ', link);
       $('sd-help').hidden = false;
     }
-    await Promise.all(manifest.builds[0].parts.map(async part => {
-      const file = await fetch(selected.path + '/' + part.path, {signal});
-      if (!file.ok) throw new Error(part.path + ' could not be downloaded.');
-      const digest = await sha256(await file.arrayBuffer());
-      if (digest !== selected.files[part.path]) throw new Error(part.path + ' failed checksum verification.');
-    }));
+    const files = await verifyManifestFiles(manifest, new URL(selected.path + '/', location.href), selected.files, {signal});
     if (generation !== attempt) return;
+    verifiedFiles = files;
     ready = true;
     status(selected.version + ' verified. Confirm your hardware model, then connect.');
   } catch (error) {
@@ -132,22 +126,24 @@ $('install').addEventListener('click', async () => {
   busy = true;
   controls();
   let port;
+  let installer;
   try {
     port = await navigator.serial.requestPort();
     const p4 = selected.id === 'waveshare_p4_knob';
     let key = mode;
     if (p4) key = await p4ManifestKey(port, mode);
     if (p4) validateManifest(selected.manifests[key], selected.id, mode, key === 'update-app1' ? 1 : 0);
+    installer = createVerifiedInstallManifest(selected.manifests[key], verifiedFiles);
     await port.open({baudRate: 115200, bufferSize: 8192});
     const dialog = document.createElement('release-install-dialog');
     dialog.port = port;
     dialog.installMode = mode;
     dialog.autoClock = autoClock;
-    dialog.expectedManifest = selected.manifests[key];
+    dialog.expectedManifest = installer.manifest;
     dialog.expectedFlashMB = selected.flash_mb;
     dialog.expectedP4Revision = p4 ? 3 : null;
     dialog.boardName = selected.name;
-    dialog.manifestPath = selected.path + '/' + key + '.json';
+    dialog.manifestPath = installer.manifestURL;
     dialog.addEventListener('closed', async () => {
       const succeeded = dialog.installSucceeded;
       try {
@@ -158,6 +154,7 @@ $('install').addEventListener('click', async () => {
       } catch (error) {
         status('Firmware written. Clock setup needs attention: ' + error.message + ' Use Connect and sync clock once the device is running.', true);
       } finally {
+        installer.revoke();
         busy = false;
         controls();
       }
@@ -165,6 +162,7 @@ $('install').addEventListener('click', async () => {
     document.body.appendChild(dialog);
     status('Installing ' + selected.name + ' · ' + selected.version + '. Keep USB connected.');
   } catch (error) {
+    installer?.revoke();
     if (port) try { await port.close(); } catch {}
     status(error.name === 'NotFoundError' ? 'USB selection cancelled.' : error.message, error.name !== 'NotFoundError');
     busy = false;

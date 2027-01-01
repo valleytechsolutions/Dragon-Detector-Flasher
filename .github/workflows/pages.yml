@@ -32,6 +32,8 @@ jobs:
         run: node tests/p4-update.mjs
       - name: Check post-install clock handoff
         run: node tests/install-lifecycle.mjs
+      - name: Check verified firmware bytes through installation
+        run: node tests/verified-install.mjs
       - name: Check existing Cloudflare links
         run: node tests/cloudflare-routing.mjs
       - name: Check saved capture links
